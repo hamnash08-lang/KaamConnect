@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description" content="Create your KaamConnect customer account.">
+ <title>Customer Registration | KaamConnect</title>
+ <link rel="stylesheet" href="css/style.css">
+ <link rel="stylesheet" href="css/responsive.css">
+ <script src="js/database.js" defer></script>
+ <script src="js/forms.js" defer></script>
+ <script src="js/main.js" defer></script>
+</head>
+<body data-page="register">
+
+<header class="site-header" id="siteHeader"></header>
+
+<main>
+ <section class="page-hero">
+  <div class="container">
+   <span class="eyebrow">JOIN KAAMCONNECT</span>
+   <h1>Create your <em>customer account.</em></h1>
+   <p>Register to discover local professionals and request services in Faisalabad.</p>
+  </div>
+ </section>
+
+ <section class="page-content container">
+  <div class="form-layout">
+   <aside class="panel">
+    <h2>Welcome to KaamConnect</h2>
+    <p>Find reliable local professionals for your everyday needs.</p>
+    <ul class="check-list">
+     <li>Explore different service categories</li>
+     <li>Find professionals near your area</li>
+     <li>Request service bookings</li>
+     <li>Manage your service requests</li>
+    </ul>
+    <p class="small-note">University demonstration project. Use fictional details for testing.</p>
+   </aside>
+
+   <form class="panel form-grid" id="customerForm">
+    <div class="field full">
+     <label>Full name *</label>
+     <input name="name" required minlength="3" placeholder="Enter your full name">
+    </div>
+
+    <div class="field">
+     <label>Email address *</label>
+     <input type="email" name="email" required placeholder="example@email.com">
+    </div>
+
+    <div class="field">
+     <label>Phone number *</label>
+     <input name="phone" required pattern="[0-9+ -]{10,16}" placeholder="03XX-XXXXXXX">
+    </div>
+
+    <div class="field">
+     <label>Area *</label>
+     <select name="area" required>
+      <option value="">Select your area</option>
+      <option>D Ground</option>
+      <option>Madina Town</option>
+      <option>Peoples Colony</option>
+      <option>Susan Road</option>
+      <option>Jinnah Colony</option>
+      <option>Samanabad</option>
+      <option>Gulberg</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>Password *</label>
+     <input type="password" name="password" required minlength="6" placeholder="At least 6 characters">
+    </div>
+
+    <div class="field full">
+     <button type="submit" class="btn">Create Customer Account ↗</button>
+    </div>
+
+    <div class="notice" id="customerNotice" aria-live="polite"></div>
+
+    <p class="small-note full">
+     Already registered? <a href="login.html">Login here</a>
+    </p>
+   </form>
+  </div>
+ </section>
+</main>
+
+<footer class="footer" id="siteFooter"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+</body>
+</html>

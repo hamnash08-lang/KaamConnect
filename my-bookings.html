@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bookings | KaamConnect</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+<style>
+.my-bookings{max-width:1000px;margin:45px auto;padding:20px}
+.booking-box{background:white;border:1px solid #e5e8ec;border-radius:12px;padding:22px;margin:18px 0}
+.booking-box p{margin:8px 0;color:#536170}
+.booking-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.booking-actions button{border:0;cursor:pointer}
+.fee-panel{background:#f5f7f9;padding:18px;border-radius:10px;margin-top:16px}
+.fee-amount{font-size:28px;font-weight:700}
+.status-label{display:inline-block;padding:6px 12px;border-radius:20px;background:#fff2d8;color:#946200;font-size:13px}
+.lookup-form{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.lookup-form input{padding:12px;border:1px solid #ddd;border-radius:7px;flex:1;min-width:220px}
+</style>
+</head>
+<body data-page="booking">
+<header class="site-header" id="siteHeader"></header>
+<main class="my-bookings">
+<h1>My Bookings</h1>
+<p>Track your service requests and quotations.</p>
+
+<form class="lookup-form" id="lookupForm">
+<input type="tel" id="customerPhone" placeholder="Enter booking phone number" required>
+<button class="btn">Find My Bookings</button>
+</form>
+
+<div id="bookingResults">
+<p class="small-note">Enter the phone number used when submitting your booking.</p>
+</div>
+</main>
+<footer class="footer" id="siteFooter"></footer>
+
+<script src="js/database.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.getElementById("lookupForm").addEventListener("submit", function(e){
+ e.preventDefault();
+
+ const phone = document.getElementById("customerPhone").value.trim();
+ const bookings = DB.allBookings().filter(b => String(b.phone || "").trim() === phone);
+ const target = document.getElementById("bookingResults");
+
+ if(!bookings.length){
+  target.innerHTML = "<p>No bookings found for this phone number.</p>";
+  return;
+ }
+
+ target.innerHTML = bookings.map(b => `
+  <div class="booking-box">
+   <h3>${b.service || "Service Request"}</h3>
+   <p><strong>Booking ID:</strong> ${b.id}</p>
+   <p><strong>Provider:</strong> ${b.providerId || "Not selected"}</p>
+   <p><strong>Date:</strong> ${b.date || "Not specified"}</p>
+   <p><strong>Quotation:</strong> ${b.quoteAmount ? "Rs. " + b.quoteAmount : "Not received yet"}</p>
+   <p><strong>Status:</strong> <span class="status-label">${b.status}</span></p>
+
+   ${b.status === "Quoted" ? `
+    <p><strong>Provider's Note:</strong> ${b.quoteNote || "No extra details."}</p>
+    <div class="booking-actions">
+     <button class="btn" onclick="approveQuote('${b.id}')">Approve Quotation</button>
+     <button class="btn btn-outline" onclick="rejectQuote('${b.id}')">Reject</button>
+    </div>
+   ` : ""}
+
+   ${b.status === "Awaiting Confirmation Fee" ? `
+    <div class="fee-panel">
+     <h3>Booking Confirmation Fee</h3>
+     <div class="fee-amount">Rs. 200</div>
+     <p>This amount will be deducted from your final service bill.</p>
+     <label>Select Payment Method</label>
+     <select id="method-${b.id}">
+      <option value="">Choose payment method</option>
+      <option>JazzCash</option>
+      <option>Easypaisa</option>
+      <option>Bank Transfer</option>
+      <option>Cash</option>
+     </select>
+     <input id="reference-${b.id}" placeholder="Transaction reference (if applicable)">
+     <button class="btn" onclick="submitFee('${b.id}')">Submit Confirmation Fee</button>
+    </div>
+   ` : ""}
+
+   ${b.status === "Confirmation Fee Submitted" ? `
+    <p>Your Rs. 200 confirmation fee record has been submitted. Payment verification/collection is pending.</p>
+   ` : ""}
+  </div>
+ `).join("");
+});
+
+function approveQuote(id){
+ if(DB.respondToQuote(id,"Approve")){
+  document.getElementById("lookupForm").requestSubmit();
+ }
+}
+
+function rejectQuote(id){
+ if(DB.respondToQuote(id,"Reject")){
+  document.getElementById("lookupForm").requestSubmit();
+ }
+}
+
+function submitFee(id){
+ const method = document.getElementById("method-"+id).value;
+ const reference = document.getElementById("reference-"+id).value;
+
+ if(!method){
+  alert("Please select a payment method.");
+  return;
+ }
+
+ const result = DB.addConfirmationPayment(id,method,reference);
+
+ if(result){
+  alert("Confirmation fee record submitted. This is a demo, not a real payment.");
+  document.getElementById("lookupForm").requestSubmit();
+ }else{
+  alert("Unable to submit payment record. Please check booking status.");
+ }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description" content="Login to your KaamConnect account.">
+ <title>Login | KaamConnect</title>
+
+ <link rel="stylesheet" href="css/style.css">
+ <link rel="stylesheet" href="css/responsive.css">
+
+ <script src="js/database.js" defer></script>
+ <script src="js/forms.js" defer></script>
+ <script src="js/main.js" defer></script>
+</head>
+
+<body data-page="login">
+
+<header class="site-header" id="siteHeader"></header>
+
+<main>
+ <section class="page-hero">
+  <div class="container">
+   <span class="eyebrow">WELCOME BACK</span>
+   <h1>Login to your <em>account.</em></h1>
+   <p>Access your KaamConnect account and manage your activities.</p>
+  </div>
+ </section>
+
+ <section class="page-content container">
+  <div class="form-layout">
+
+   <aside class="panel">
+    <h2>Welcome back!</h2>
+    <p>Continue using KaamConnect to connect with local services and professionals.</p>
+
+    <ul class="check-list">
+     <li>Explore local service providers</li>
+     <li>Manage your bookings</li>
+     <li>Access your provider profile</li>
+     <li>Manage platform activities</li>
+    </ul>
+
+    <p class="small-note">
+     University demonstration project.
+    </p>
+   </aside>
+
+   <form class="panel form-grid" id="loginForm">
+
+    <div class="field full">
+     <label>Login as *</label>
+     <select name="role" required>
+      <option value="">Select your role</option>
+      <option value="Customer">Customer</option>
+      <option value="Provider">Service Provider</option>
+      <option value="Admin">Admin</option>
+     </select>
+    </div>
+
+    <div class="field full">
+     <label>Email address *</label>
+     <input type="email" name="email" required placeholder="Enter your email">
+    </div>
+
+    <div class="field full">
+     <label>Password *</label>
+     <input type="password" name="password" required placeholder="Enter your password">
+    </div>
+
+    <div class="field full">
+     <button type="submit" class="btn">Login to Account ↗</button>
+    </div>
+
+    <div class="notice" id="loginNotice" aria-live="polite"></div>
+
+    <p class="small-note full">
+     New to KaamConnect?
+     <a href="customer-register.html">Register as Customer</a>
+    </p>
+
+    <p class="small-note full">
+     Want to offer services?
+     <a href="register.html">Join as Provider</a>
+    </p>
+
+   </form>
+  </div>
+ </section>
+</main>
+
+<footer class="footer" id="siteFooter"></footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+</body>
+</html>

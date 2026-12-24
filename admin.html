@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaamConnect | Admin</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+
+<style>
+body{background:#f4f6f8}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:white;padding:35px;border-radius:15px;width:100%;max-width:420px;box-shadow:0 8px 35px #00000012}
+.login-card h1{font-size:27px;margin-bottom:8px}
+.login-card p{color:#687582;font-size:14px}
+.login-card label{display:block;margin:18px 0 6px;font-weight:600;font-size:14px}
+.login-card input{width:100%;padding:12px;border:1px solid #d9dfe5;border-radius:7px}
+.login-card button{width:100%;margin-top:22px;padding:13px;background:#17212b;color:white;border:0;border-radius:7px;cursor:pointer}
+.login-error{color:#b42318;font-size:13px;margin-top:12px}
+.dashboard{display:none;min-height:100vh;grid-template-columns:230px 1fr}
+.sidebar{background:#17212b;color:white;padding:25px 17px}
+.sidebar h2{font-size:22px;color:white}
+.sidebar p{font-size:13px;color:#b8c2cc;margin:7px 0 25px}
+.sidebar a{display:block;padding:12px;color:#e4eaf0;text-decoration:none;border-radius:7px;font-size:14px}
+.sidebar a:hover{background:#344452}
+.main{padding:30px;min-width:0}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+.heading h1{font-size:27px}
+.logout{padding:10px 15px;border:0;border-radius:7px;background:#17212b;color:white;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:25px}
+.stat,.panel{background:white;padding:20px;border:1px solid #e5e8ec;border-radius:10px}
+.stat span{font-size:13px;color:#687582}
+.stat h2{font-size:27px;margin-top:10px}
+.panel{margin-bottom:22px;overflow-x:auto}
+.panel h2{font-size:19px;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f2;font-size:13px}
+th{color:#687582}
+.action{border:0;padding:7px 10px;border-radius:5px;margin:2px;cursor:pointer}
+.approve{background:#e3f7eb;color:#167342}
+.reject{background:#fde8e8;color:#b42318}
+.delete{
+ background:#fde8e8;
+ color:#b42318;
+}
+.status{font-size:11px;padding:5px 8px;border-radius:20px;background:#fff2d8;color:#946200}
+.empty{text-align:center;color:#687582;padding:20px}
+.notice{font-size:13px;color:#167342;margin-top:10px}
+@media(max-width:850px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .dashboard{grid-template-columns:1fr}
+ .sidebar{padding:17px}
+ .sidebar nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ .main{padding:18px 12px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ADMIN DASHBOARD -->
+<div class="dashboard" id="adminDashboard" style="display:grid;">
+ <aside class="sidebar">
+  <h2>KaamConnect</h2>
+  <p>Administration Panel</p>
+  <nav>
+   <a href="#overview">Dashboard</a>
+   <a href="#providers">Providers</a>
+   <a href="#customers">Customers</a>
+   <a href="#bookings">Bookings</a>
+   <a href="#payments">Payments</a>
+   <a href="#reviews">Reviews</a>
+   <a href="index.html">Main Website</a>
+  </nav>
+ </aside>
+
+ <main class="main">
+  <div class="heading" id="overview">
+   <div>
+    <h1>Admin Dashboard</h1>
+    <p>Manage your KaamConnect marketplace.</p>
+   </div>
+   <button class="logout" id="logoutButton">Logout</button>
+  </div>
+
+  <div class="stats">
+   <div class="stat"><span>Total Providers</span><h2 id="totalProviders">0</h2></div>
+   <div class="stat"><span>Pending Providers</span><h2 id="pendingProviders">0</h2></div>
+   <div class="stat"><span>Total Customers</span><h2 id="totalCustomers">0</h2></div>
+   <div class="stat"><span>Total Bookings</span><h2 id="totalBookings">0</h2></div>
+  </div>
+
+  <section class="panel" id="providers">
+   <h2>Provider Management</h2>
+   <div id="providerManagement"></div>
+   <div class="notice" id="providerMessage"></div>
+  </section>
+
+  <section class="panel" id="customers">
+   <h2>Customer Management</h2>
+   <div id="customerManagement"></div>
+  </section>
+
+  <section class="panel" id="bookings">
+   <h2>Booking Management</h2>
+   <div id="bookingManagement"></div>
+  </section>
+
+  <section class="panel" id="payments">
+   <h2>Payment Management</h2>
+   <div class="empty">Payment records will appear here after payment workflow implementation.</div>
+  </section>
+
+  <section class="panel" id="reviews">
+   <h2>Reviews and Complaints</h2>
+   <div class="empty">Review management will be connected in the next stage.</div>
+  </section>
+ </main>
+</div>
+
+<script src="js/database.js"></script>
+
+<script>
+const ADMIN_EMAIL="admin@kaamconnect.com";
+const ADMIN_PASSWORD="KCAdmin@2026";
+
+const dashboard=document.getElementById("adminDashboard");
+if(sessionStorage.getItem("kc_admin_demo_session")==="active"){
+    dashboard.style.display="grid";
+    loadAdminDashboard();
+}else{
+    window.location.href="login.html";
+}
+
+document.getElementById("logoutButton").addEventListener("click",function(){
+ sessionStorage.removeItem("kc_admin_demo_session");
+ window.location.href="login.html";
+});
+
+function escapeAdmin(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
+}
+
+function loadAdminDashboard(){
+ const providers=DB.allProviders();
+ const customers=DB.allCustomers();
+ const bookings=DB.allBookings?DB.allBookings():[];
+
+ document.getElementById("totalProviders").textContent=providers.length;
+ document.getElementById("pendingProviders").textContent=providers.filter(p=>p.approvalStatus==="Pending").length;
+ document.getElementById("totalCustomers").textContent=customers.length;
+ document.getElementById("totalBookings").textContent=bookings.length;
+
+ document.getElementById("providerManagement").innerHTML=providers.length?`
+ <table>
+ <thead><tr><th>Provider</th><th>Category</th><th>Area</th><th>Status</th><th>Action</th></tr></thead>
+ <tbody>${providers.map(p=>{
+  const status=p.approvalStatus||"Existing Sample";
+  return `<tr>
+   <td>${escapeAdmin(p.name)}</td>
+   <td>${escapeAdmin(p.category)}</td>
+   <td>${escapeAdmin(p.area)}</td>
+   <td><span class="status">${escapeAdmin(status)}</span></td>
+ <td>${status==="Pending"?`
+    <button class="action approve" data-action="approve" data-id="${escapeAdmin(p.id)}">Approve</button>
+    <button class="action reject" data-action="reject" data-id="${escapeAdmin(p.id)}">Reject</button>
+   `:status==="Rejected"?`
+    <button class="action approve" data-action="approve" data-id="${escapeAdmin(p.id)}">Approve</button>
+   `:status==="Approved"?`
+    <button class="action reject" data-action="reject" data-id="${escapeAdmin(p.id)}">Reject</button>
+   `:"Existing provider"}
+
+   ${p.approvalStatus ? `
+    <button class="action delete" data-action="delete" data-id="${escapeAdmin(p.id)}">Delete</button>
+   ` : ""}
+   </td>
+  </tr>`;
+ }).join("")}</tbody></table>`:'<div class="empty">No providers found.</div>';
+
+ document.getElementById("customerManagement").innerHTML=customers.length?`
+ <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Area</th></tr></thead>
+ <tbody>${customers.map(c=>`<tr>
+ <td>${escapeAdmin(c.name)}</td><td>${escapeAdmin(c.email)}</td>
+ <td>${escapeAdmin(c.phone)}</td><td>${escapeAdmin(c.area)}</td>
+ </tr>`).join("")}</tbody></table>`:'<div class="empty">No customers registered yet.</div>';
+
+ document.getElementById("bookingManagement").innerHTML=bookings.length?`
+ <table><thead><tr><th>Booking ID</th><th>Service</th><th>Status</th></tr></thead>
+ <tbody>${bookings.map(b=>`<tr>
+ <td>${escapeAdmin(b.id)}</td><td>${escapeAdmin(b.service)}</td>
+ <td>${escapeAdmin(b.status||"New Request")}</td>
+ </tr>`).join("")}</tbody></table>`:'<div class="empty">No bookings available yet.</div>';
+}
+
+document.addEventListener("click",function(e){
+ const btn=e.target.closest("[data-action]");
+ if(!btn)return;
+
+ const id=btn.dataset.id;
+ const action=btn.dataset.action;
+
+ if(action==="delete"){
+  if(!confirm("Are you sure you want to delete this provider?"))return;
+
+  const deleted=DB.deleteProvider(id);
+
+  document.getElementById("providerMessage").textContent=
+   deleted?"Provider deleted successfully.":"Provider could not be deleted.";
+
+  loadAdminDashboard();
+  return;
+ }
+
+ if(action==="approve")DB.approveProvider(id);
+ if(action==="reject")DB.rejectProvider(id);
+
+ document.getElementById("providerMessage").textContent=
+  action==="approve"?"Provider approved successfully.":"Provider rejected.";
+
+ loadAdminDashboard();
+});
+</script>
+</body>
+</html>
